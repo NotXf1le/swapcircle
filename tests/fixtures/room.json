@@ -1,0 +1,165 @@
+[
+  {
+    "id": "swapcircle-shopify-poc",
+    "slug": "swapcircle",
+    "title": "SwapCircle",
+    "activeParticipantId": "p-anya",
+    "participants": [
+      {
+        "id": "p-anya",
+        "name": "Test participant 1",
+        "avatarInitials": "TP",
+        "accentColor": "#34578e",
+        "simulated": true
+      },
+      {
+        "id": "p-vera",
+        "name": "Test participant 2",
+        "avatarInitials": "TP",
+        "accentColor": "#34578e",
+        "simulated": true
+      },
+      {
+        "id": "p-boris",
+        "name": "Test participant 3",
+        "avatarInitials": "TP",
+        "accentColor": "#34578e",
+        "simulated": true
+      },
+      {
+        "id": "p-daniil",
+        "name": "Test participant 4",
+        "avatarInitials": "TP",
+        "accentColor": "#34578e",
+        "simulated": true
+      },
+      {
+        "id": "p-eva",
+        "name": "Test participant 5",
+        "avatarInitials": "TP",
+        "accentColor": "#34578e",
+        "simulated": true
+      },
+      {
+        "id": "p-lev",
+        "name": "Test participant 6",
+        "avatarInitials": "TP",
+        "accentColor": "#34578e",
+        "simulated": true
+      },
+      {
+        "id": "fixture-observer",
+        "name": "Test observer",
+        "avatarInitials": "TO",
+        "accentColor": "#34578e",
+        "simulated": true
+      }
+    ],
+    "items": [
+      {
+        "id": "item-book",
+        "ownerId": "p-anya",
+        "code": "T1",
+        "title": "Test clarinet",
+        "category": "Музыкальные инструменты",
+        "condition": "Хорошее",
+        "description": "Synthetic test item",
+        "imageUrl": "",
+        "imageUrls": [],
+        "fallbackIcon": "sparkles",
+        "wantedItemIds": [],
+        "createdAt": 0
+      },
+      {
+        "id": "item-headphones",
+        "ownerId": "p-vera",
+        "code": "T2",
+        "title": "Test headphones",
+        "category": "Музыкальные инструменты",
+        "condition": "Хорошее",
+        "description": "Synthetic test item",
+        "imageUrl": "",
+        "imageUrls": [],
+        "fallbackIcon": "sparkles",
+        "wantedItemIds": [],
+        "createdAt": 0
+      },
+      {
+        "id": "item-game",
+        "ownerId": "p-boris",
+        "code": "T3",
+        "title": "Test game",
+        "category": "Настольные игры",
+        "condition": "Хорошее",
+        "description": "Synthetic test item",
+        "imageUrl": "",
+        "imageUrls": [],
+        "fallbackIcon": "sparkles",
+        "wantedItemIds": [],
+        "createdAt": 0
+      },
+      {
+        "id": "item-camera",
+        "ownerId": "p-daniil",
+        "code": "T4",
+        "title": "Test camera",
+        "category": "Фото и оптика",
+        "condition": "Хорошее",
+        "description": "Synthetic test item",
+        "imageUrl": "",
+        "imageUrls": [],
+        "fallbackIcon": "sparkles",
+        "wantedItemIds": [],
+        "createdAt": 0
+      },
+      {
+        "id": "item-coffee",
+        "ownerId": "p-eva",
+        "code": "T5",
+        "title": "Test coffee maker",
+        "category": "Дом и кофе",
+        "condition": "Хорошее",
+        "description": "Synthetic test item",
+        "imageUrl": "",
+        "imageUrls": [],
+        "fallbackIcon": "sparkles",
+        "wantedItemIds": [],
+        "createdAt": 0
+      },
+      {
+        "id": "item-vinyl",
+        "ownerId": "p-lev",
+        "code": "T6",
+        "title": "Test vinyl",
+        "category": "Аудио и гаджеты",
+        "condition": "Хорошее",
+        "description": "Synthetic test item",
+        "imageUrl": "",
+        "imageUrls": [],
+        "fallbackIcon": "sparkles",
+        "wantedItemIds": [],
+        "createdAt": 0
+      }
+    ],
+    "wishesByOwner": {
+      "p-anya": [],
+      "p-vera": [
+        "item-game"
+      ],
+      "p-boris": [
+        "item-book"
+      ],
+      "p-daniil": [
+        "item-headphones"
+      ],
+      "p-eva": [
+        "item-camera"
+      ],
+      "p-lev": [
+        "item-coffee"
+      ],
+      "fixture-observer": []
+    },
+    "swapRecords": []
+  }
+]
