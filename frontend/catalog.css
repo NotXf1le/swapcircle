@@ -604,6 +604,12 @@
   border-radius: 20px;
   background: #f7e2d3;
 }
+.sc28-delete-confirm h2:focus {
+  outline: none;
+}
+.sc28-delete-confirm:focus-within {
+  box-shadow: 0 0 0 3px var(--ink);
+}
 .sc28-delete-confirm h2 {
   margin: 0 0 8px;
   font-size: 20px;

@@ -5,9 +5,6 @@ import { sc28Icon, sc28HeroArt } from './base.js';
 // Sites owns authentication. This screen collects the separate swap profile.
 const sc28AuthCopy = {
   ru: {
-    login: 'Войти',
-    signup: 'Регистрация',
-    mode: 'Вход или регистрация',
     headline: 'Давайте',
     flourish: 'меняться.',
     welcome: 'С возвращением.',
@@ -29,15 +26,12 @@ const sc28AuthCopy = {
     openApp: 'Перейти к находкам',
     provider: 'Продолжить с ChatGPT',
     switchAccount: 'Сменить аккаунт',
-    nativeSignup: 'Войдите через ChatGPT, затем создайте профиль для обменов.',
-    nativeLogin: 'Войдите через ChatGPT, чтобы открыть свой профиль.',
+    oneStep: 'Один вход для новых и вернувшихся участников. Новичков после входа попросим выбрать имя.',
+    privacy: 'ChatGPT нужен только для входа в SwapCircle — обменник для сообщества UDG. Мы храним идентификатор аккаунта и выбранное вами имя; почта не сохраняется.',
     providerUnavailable: 'Вход сейчас недоступен. Попробуйте позже.',
     nameLimit: 'Имя должно быть не длиннее 60 символов.',
   },
   en: {
-    login: 'Log in',
-    signup: 'Sign up',
-    mode: 'Log in or sign up',
     headline: 'Let’s',
     flourish: 'swap.',
     welcome: 'Welcome back.',
@@ -59,15 +53,12 @@ const sc28AuthCopy = {
     openApp: 'Explore finds',
     provider: 'Continue with ChatGPT',
     switchAccount: 'Switch account',
-    nativeSignup: 'Sign in with ChatGPT, then create your swap profile.',
-    nativeLogin: 'Sign in with ChatGPT to open your profile.',
+    oneStep: 'One sign-in for new and returning members. If you’re new, you’ll pick your name next.',
+    privacy: 'ChatGPT is only used to sign you in to SwapCircle, the swap space for the UDG community. We keep your account ID and the name you choose; your email isn’t stored.',
     providerUnavailable: 'Sign-in is unavailable right now. Please try later.',
     nameLimit: 'Keep your name within 60 characters.',
   },
   cnr: {
-    login: 'Prijava',
-    signup: 'Registracija',
-    mode: 'Prijava ili registracija',
     headline: 'Hajde da',
     flourish: 'razmijenimo.',
     welcome: 'Dobro došli nazad.',
@@ -89,15 +80,12 @@ const sc28AuthCopy = {
     openApp: 'Pogledaj ponudu',
     provider: 'Nastavi uz ChatGPT',
     switchAccount: 'Promijeni nalog',
-    nativeSignup: 'Prijavite se preko ChatGPT-a, pa napravite profil za razmjenu.',
-    nativeLogin: 'Prijavite se preko ChatGPT-a da otvorite svoj profil.',
+    oneStep: 'Jedna prijava za nove i postojeće članove. Ako si nov/a, zatim biraš ime.',
+    privacy: 'ChatGPT služi samo za prijavu na SwapCircle, mjesto za razmjenu UDG zajednice. Čuvamo ID naloga i ime koje izabereš; e-mail se ne čuva.',
     providerUnavailable: 'Prijava trenutno nije dostupna. Pokušajte kasnije.',
     nameLimit: 'Ime može imati najviše 60 znakova.',
   },
   tr: {
-    login: 'Giriş yap',
-    signup: 'Kayıt ol',
-    mode: 'Giriş veya kayıt',
     headline: 'Haydi',
     flourish: 'takas yapalım.',
     welcome: 'Tekrar hoş geldin.',
@@ -119,8 +107,8 @@ const sc28AuthCopy = {
     openApp: 'Eşyaları keşfet',
     provider: 'ChatGPT ile devam et',
     switchAccount: 'Hesap değiştir',
-    nativeSignup: 'ChatGPT ile giriş yap, ardından takas profilini oluştur.',
-    nativeLogin: 'Profilini açmak için ChatGPT ile giriş yap.',
+    oneStep: 'Yeni ve mevcut üyeler için tek giriş. Yeniysen ardından adını seçeceksin.',
+    privacy: 'ChatGPT yalnızca UDG topluluğunun takas alanı SwapCircle’a giriş için kullanılır. Hesap kimliğini ve seçtiğin adı saklarız; e-postan saklanmaz.',
     providerUnavailable: 'Giriş şu anda kullanılamıyor. Daha sonra dene.',
     nameLimit: 'Adın en fazla 60 karakter olabilir.',
   },
@@ -151,7 +139,7 @@ function sc29Auth({ language = 'en', onLanguage, initialIntent = 'signup', auth,
     authenticated = auth?.session?.authenticated === true,
     providerHref = sc29AuthProviderHref(auth?.signInHref),
     signOutHref = sc29AuthSignOutHref(auth?.signOutHref);
-  const [intent, setIntent] = w.useState(initialIntent === 'login' ? 'login' : 'signup');
+  const [intent] = w.useState(initialIntent === 'login' ? 'login' : 'signup');
   const [name, setName] = w.useState(() => String(auth?.session?.name || ''));
   const [failure, setFailure] = w.useState(null),
     [busy, setBusy] = w.useState(false),
@@ -178,12 +166,6 @@ function sc29Auth({ language = 'en', onLanguage, initialIntent = 'signup', auth,
   }, [stage, saved]);
   function back() {
     if (!inFlight.current) onCancel?.();
-  }
-  function switchIntent(next) {
-    if (inFlight.current) return;
-    setIntent(next);
-    auth?.onIntentChange?.(next);
-    setFailure(null);
   }
   async function finish(result) {
     completion.current = result ?? {};
@@ -265,30 +247,13 @@ function sc29Auth({ language = 'en', onLanguage, initialIntent = 'signup', auth,
         'section',
         { className: 'sc29-auth-content', 'aria-labelledby': uid + '-title' },
         !saved &&
-          (stage === 'provider'
-            ? scH(
-                'div',
-                { className: 'sc29-auth-modes', role: 'group', 'aria-label': q.mode },
-                ...['login', 'signup'].map((value) =>
-                  scH(
-                    'button',
-                    {
-                      key: value,
-                      type: 'button',
-                      'aria-pressed': intent === value,
-                      disabled: busy,
-                      onClick: () => switchIntent(value),
-                    },
-                    q[value],
-                  ),
-                ),
-              )
-            : scH(
-                'button',
-                { type: 'button', className: 'sc28-text-button sc29-auth-back', disabled: busy, onClick: back },
-                scH(sc28Icon, { name: 'arrowLeft', size: 19 }),
-                q.back,
-              )),
+          stage === 'profile' &&
+          scH(
+            'button',
+            { type: 'button', className: 'sc28-text-button sc29-auth-back', disabled: busy, onClick: back },
+            scH(sc28Icon, { name: 'arrowLeft', size: 19 }),
+            q.back,
+          ),
         scH(
           stage === 'provider' && !saved ? 'div' : 'form',
           {
@@ -318,11 +283,10 @@ function sc29Auth({ language = 'en', onLanguage, initialIntent = 'signup', auth,
               saved
                 ? q.savedIntro
                 : stage === 'provider'
-                  ? intent === 'signup'
-                    ? q.nativeSignup
-                    : q.nativeLogin
+                  ? q.oneStep
                   : q.profileIntro,
             ),
+            !saved && stage === 'provider' && scH('p', { className: 'sc29-auth-privacy' }, q.privacy),
           ),
           !saved &&
             stage === 'profile' &&

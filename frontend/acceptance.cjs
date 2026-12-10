@@ -310,9 +310,13 @@ async function authChecks(){
   const link=anonymous.nodes().find(n=>n.type==='a');assert(link);assert.equal(link.props.target,'_top');
   assert.equal(link.props.href,'/signin-with-chatgpt?return_to=%2F');
   assert(!anonymous.nodes().some(n=>n.type==='input'));
-  anonymous.button('Войти').props.onClick();anonymous.render();
-  assert.equal(anonymous.tree.props['data-auth-intent'],'login');
-  anonymous.nodes().find(n=>n.type==='a').props.onClick();assert.equal(intents.at(-1),'login');
+  assert(!anonymous.nodes().some(n=>n.type==='button'&&['Войти','Регистрация'].includes(anonymous.content(n))),'No fake log-in/sign-up toggle');
+  assert(anonymous.nodes().some(n=>n.props?.className==='sc29-auth-privacy'),'Sign-in explains what is stored');
+  assert.equal(anonymous.tree.props['data-auth-intent'],'signup');
+  anonymous.nodes().find(n=>n.type==='a').props.onClick();assert.equal(intents.at(-1),'signup');
+  const returning=makeAuth({session:{authenticated:false},signInHref:'/signin-with-chatgpt?return_to=%2F',onIntentChange:intent=>intents.push(intent)},{initialIntent:'login'});
+  assert.equal(returning.tree.props['data-auth-intent'],'login');
+  returning.nodes().find(n=>n.type==='a').props.onClick();assert.equal(intents.at(-1),'login');
   anonymous.button('К находкам').props.onClick();assert.equal(cancels,1);assert.equal(nativeCreates,0);
   const unavailable=makeAuth({session:{authenticated:false},signInHref:'/unknown'});
   assert(!unavailable.nodes().some(n=>n.type==='a'));assert(unavailable.nodes().some(n=>n.props.role==='alert'));
@@ -364,15 +368,16 @@ async function accountChecks(){
   const profile=makeAuth(null,{language:'ru',profile:{name:'Native Mila',city:''},person:{name:'Demo Ana',locationNote:'Legacy city'},guest:false,onSave:async()=>{nativeSaves++;return true;},onSettings(){},onNavigate(){}},{file:'account.js',component:'sc28Profile',remote:true});
   assert(profile.content(profile.tree).includes('Native Mila'));assert(!profile.content(profile.tree).includes('Legacy city'));assert(!profile.content(profile.tree).includes('Demo Ana'));
   profile.button('Изменить имя').props.onClick();profile.render();
-  const editor=profile.nodes().find(n=>n.type?.name==='sc28ProfileEditor');assert(editor);assert.deepEqual(plain(editor.props.value),{name:'Native Mila',city:''});
+  const editor=profile.nodes().find(n=>n.type?.name==='sc28ProfileEditor');assert(editor);assert.deepEqual(plain(editor.props.value),{name:'Native Mila'});
   editor.props.onCancel();profile.render();assert(profile.button('Изменить имя'));assert.equal(nativeSaves,0);
   const legacy=makeAuth(null,{language:'ru',person:{name:'Legacy member',locationNote:'Legacy city'},guest:false,onSave:async()=>true,onSettings(){},onNavigate(){}},{file:'account.js',component:'sc28Profile',remote:true});
   assert(legacy.content(legacy.tree).includes('Legacy member'));assert(!legacy.nodes().some(n=>n.type==='button'&&legacy.content(n)==='Изменить имя'));
   let fail=true,done=0;const values=[];
   const editing=makeAuth(null,{language:'ru',value:{name:'Native Mila',city:''},onSave:async value=>{values.push(value);return !fail;},onDone:()=>done++,onCancel(){}},{file:'account.js',component:'sc28ProfileEditor',remote:true});
-  editing.fill('name',' Mila Nova ');editing.fill('city',' Cetinje ');editing.submit();await editing.pump();
+  assert(!editing.nodes().some(n=>n.type==='input'&&n.props.name==='city'),'No city field: SwapCircle is UDG-only');
+  editing.fill('name',' Mila Nova ');editing.submit();await editing.pump();
   assert.equal(done,0);assert(editing.nodes().some(n=>n.props.role==='alert'));assert.equal(editing.input('name').props.value,' Mila Nova ');
-  fail=false;editing.submit();await editing.pump();assert.equal(done,1);assert.deepEqual(plain(values),[{name:'Mila Nova',city:'Cetinje'},{name:'Mila Nova',city:'Cetinje'}]);
+  fail=false;editing.submit();await editing.pump();assert.equal(done,1);assert.deepEqual(plain(values),[{name:'Mila Nova'},{name:'Mila Nova'}]);
   const emptyName=makeAuth(null,{language:'ru',registered:true,guest:false,profile:{name:'',city:''},person:{name:'Demo Ana'},onLogout:async()=>true},{file:'account.js',component:'sc28Settings',remote:true});
   assert(!emptyName.content(emptyName.tree).includes('Demo Ana'));
   pass('Native profiles can edit through their save adapter without inheriting demo name/city; cancel and failed saves preserve the current values');
@@ -380,7 +385,7 @@ async function accountChecks(){
 
 async function cancellationPresentationChecks(){
   const item={id:'cancel-camera',title:'Camera',category:'photo',ownerId:'someone-else',description:''};
-  const globals={sc29UsePhone:()=>false,sc29ReadMobileView:()=> 'grid',sc29ResumeReview:()=>null,sc29SaveMobileView(){},gd:()=>[],ad:{ru:{categories:{photo:'Фото'},conditions:{}}}};
+  const globals={sc29UsePhone:()=>false,sc29ReadMobileView:()=> 'grid',sc29ResumeReview:()=>null,sc29SaveMobileView(){},gd:()=>[],xd:['photo'],ad:{ru:{categories:{photo:'Фото'},conditions:{}}}};
   for(const action of ['catalog-wish','detail-wish','detail-exchange']){
     let outcome=null,calls=0;
     const callback=async id=>{assert.equal(id,item.id);calls++;if(outcome instanceof Error)throw outcome;return outcome;};

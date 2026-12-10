@@ -37,29 +37,6 @@
   min-width: 0;
   max-width: 460px;
 }
-.sc29-auth-modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 34px;
-  border-radius: 18px;
-  background: var(--soft);
-}
-.sc29-auth-modes button {
-  min-height: 46px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  font-size: 16px;
-  font-weight: 750;
-}
-.sc29-auth-modes button[aria-pressed='true'] {
-  background: var(--yellow);
-  color: var(--ink);
-}
-.sc29-auth-modes button:not([aria-pressed='true']):not(:disabled):hover {
-  background: #e8dac7;
-}
 .sc29-auth-back {
   margin: 0 0 25px;
   justify-content: flex-start;
@@ -96,6 +73,14 @@
   color: var(--muted);
   font-size: 17px;
   line-height: 1.5;
+}
+.sc29-auth-heading p.sc29-auth-privacy {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
 }
 .sc29-auth-heading strong {
   display: block;
@@ -256,13 +241,6 @@
   .sc29-auth-layout {
     padding-top: 30px;
   }
-  .sc29-auth-modes {
-    margin-bottom: 30px;
-  }
-  .sc29-auth-modes button {
-    font-size: 15px;
-    min-height: 44px;
-  }
   .sc29-auth-back {
     margin-bottom: 23px;
   }
@@ -298,9 +276,6 @@
   }
   .sc29-auth-heading h1 {
     font-size: 32px;
-  }
-  .sc29-auth-modes button {
-    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

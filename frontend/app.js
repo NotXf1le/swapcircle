@@ -9,7 +9,7 @@ import { sc28ShellCopy, sc28Header, sc28Navigation, sc28Icon, sc28Help } from '.
 import { sc28ItemForm } from './form.js';
 import { sc28Detail, sc28Catalog } from './catalog.js';
 import { sc29GuestProfile, sc28Profile, sc28Settings } from './account.js';
-import { sc28PendingExchange, sc28Swaps } from './exchange.js';
+import { sc28PendingExchange, sc28Swaps, sc28NeedsAction } from './exchange.js';
 import { sc29Auth } from './auth.js';
 
 /* Identity-aware application and authoritative state adapter. */
@@ -94,7 +94,11 @@ function sc28UseRoom(initialState, language, onMessage) {
     );
   };
   const mutate = async (command, reconcile) => {
-    if (!registered() || busyRef.current || offline) return null;
+    if (!registered() || busyRef.current) return null;
+    if (offline) {
+      onMessage(sc28ShellCopy[language].offline, { error: true });
+      return null;
+    }
     busyRef.current = true;
     setBusy(true);
     const participantId = current().activeParticipantId;
@@ -236,6 +240,7 @@ function sc28App({ initialState }) {
       () => (registered ? sc7Proposals(room).filter((c) => sc8.people(c).includes(uid)) : []),
       [room, uid, registered],
     );
+  const actionCount = proposals.filter((c) => sc8.people(c).includes(uid) && sc28NeedsAction(c, uid)).length;
   const historyItems = registered
     ? room.swapRecords
         .filter((c) => !sc8.ACTIVE.has(c.status) && sc8.people(c).includes(uid))
@@ -459,7 +464,7 @@ function sc28App({ initialState }) {
       rememberAuth(intent);
     },
     createProfile: async (values) => {
-      const result = await sc29Fetch('/api/auth/profile', { name: values.name, city: values.city || '' });
+      const result = await sc29Fetch('/api/auth/profile', { name: values.name });
       if (result.room) data.commitRemote(result);
       else await data.refresh();
       return result;
@@ -720,7 +725,7 @@ function sc28App({ initialState }) {
           onAdd: openAdd,
           person: registered ? person : null,
           profile,
-          matchCount: proposals.length,
+          matchCount: actionCount,
           focused,
           registered,
           onRegister: () => openAuth('signup'),
@@ -737,7 +742,7 @@ function sc28App({ initialState }) {
           language,
           tab: route.tab,
           onNavigate: navigate,
-          matchCount: proposals.length,
+          matchCount: actionCount,
           mobile: true,
         }),
       !authOpen &&

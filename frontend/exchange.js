@@ -42,12 +42,20 @@ const sc28ExchangeCopy = {
     meetingHelp: 'Предложите удобное время.',
     date: 'Дата и время',
     propose: 'Предложить время',
-    proposedMeeting: 'Встреча в UDG',
+    proposedMeeting: 'Встреча в студенческом кафе UDG',
     confirmMeeting: 'Мне подходит',
     changeMeeting: 'Другое время',
     meetingWaiting: 'Ждём подтверждения времени.',
     meetingReplies: (n, total) => 'Время подходит ' + n + ' из ' + total,
-    meetingPlace: 'UDG · Подгорица',
+    meetingPlace: 'Студенческое кафе UDG · Подгорица',
+    placeHelp: 'Встречаемся в студенческом кафе на кампусе UDG.',
+    quickTimes: 'Быстрый выбор',
+    otherTime: 'Или выберите своё время',
+    proposedBy: n => 'Предложил(а): ' + n,
+    declineTitle: 'Отказаться от обмена?',
+    declineHelp: 'Обмен закончится для всех участников, а вещи снова станут доступны.',
+    declineYes: 'Да, отказаться',
+    yourTurn: 'Ваш ход',
     handover: 'Обменяйтесь вещами.',
     handoverHelp: 'Осмотрите вещь. Отметьте только то, что уже произошло.',
     got: 'Вещь получил(а)',
@@ -129,12 +137,20 @@ const sc28ExchangeCopy = {
     meetingHelp: 'Suggest a time that works for you.',
     date: 'Date and time',
     propose: 'Suggest a time',
-    proposedMeeting: 'Meet at UDG',
+    proposedMeeting: 'Meet at the UDG student café',
     confirmMeeting: 'That works for me',
     changeMeeting: 'Another time',
     meetingWaiting: 'Waiting for everyone to confirm the time.',
     meetingReplies: (n, total) => n + ' of ' + total + ' confirmed the time',
-    meetingPlace: 'UDG · Podgorica',
+    meetingPlace: 'UDG student café · Podgorica',
+    placeHelp: 'You’ll meet in the student café on the UDG campus.',
+    quickTimes: 'Quick picks',
+    otherTime: 'Or pick your own time',
+    proposedBy: n => 'Suggested by ' + n,
+    declineTitle: 'Turn down this swap?',
+    declineHelp: 'The swap ends for everyone in it, and the items become available again.',
+    declineYes: 'Yes, turn it down',
+    yourTurn: 'Your turn',
     handover: 'Time to exchange your things.',
     handoverHelp: 'Check the item. Only confirm what has already happened.',
     got: 'I received the item',
@@ -216,12 +232,20 @@ const sc28ExchangeCopy = {
     meetingHelp: 'Predloži vrijeme koje ti odgovara.',
     date: 'Datum i vrijeme',
     propose: 'Predloži vrijeme',
-    proposedMeeting: 'Susret na UDG-u',
+    proposedMeeting: 'Susret u studentskom kafiću UDG-a',
     confirmMeeting: 'Odgovara mi',
     changeMeeting: 'Drugo vrijeme',
     meetingWaiting: 'Čekamo potvrdu termina.',
     meetingReplies: (n, total) => n + ' od ' + total + ' je potvrdilo termin',
-    meetingPlace: 'UDG · Podgorica',
+    meetingPlace: 'Studentski kafić UDG · Podgorica',
+    placeHelp: 'Vidite se u studentskom kafiću na kampusu UDG-a.',
+    quickTimes: 'Brzi izbor',
+    otherTime: 'Ili izaberi svoje vrijeme',
+    proposedBy: n => 'Predložio/la: ' + n,
+    declineTitle: 'Odbiti ovu razmjenu?',
+    declineHelp: 'Razmjena se završava za sve učesnike, a stvari ponovo postaju dostupne.',
+    declineYes: 'Da, odbij',
+    yourTurn: 'Na tebi je red',
     handover: 'Vrijeme je za razmjenu.',
     handoverHelp: 'Pregledaj stvar. Potvrdi samo ono što je već obavljeno.',
     got: 'Preuzeo/la sam stvar',
@@ -303,12 +327,20 @@ const sc28ExchangeCopy = {
     meetingHelp: 'Sana uygun bir saat öner.',
     date: 'Tarih ve saat',
     propose: 'Saat öner',
-    proposedMeeting: 'UDG’de buluşma',
+    proposedMeeting: 'UDG öğrenci kafesinde buluşma',
     confirmMeeting: 'Bana uygun',
     changeMeeting: 'Başka bir saat',
     meetingWaiting: 'Herkesin saati onaylamasını bekliyoruz.',
     meetingReplies: (n, total) => total + ' kişiden ' + n + ' kişi saati onayladı',
-    meetingPlace: 'UDG · Podgorica',
+    meetingPlace: 'UDG öğrenci kafesi · Podgorica',
+    placeHelp: 'UDG kampüsündeki öğrenci kafesinde buluşacaksınız.',
+    quickTimes: 'Hızlı seçim',
+    otherTime: 'Ya da kendi saatini seç',
+    proposedBy: n => 'Öneren: ' + n,
+    declineTitle: 'Bu takas reddedilsin mi?',
+    declineHelp: 'Takas herkes için sona erer ve eşyalar yeniden kullanılabilir olur.',
+    declineYes: 'Evet, reddet',
+    yourTurn: 'Sıra sende',
     handover: 'Eşyaları takas etme zamanı.',
     handoverHelp: 'Eşyayı kontrol et. Yalnızca gerçekleşen teslimleri onayla.',
     got: 'Eşyayı aldım',
@@ -393,6 +425,42 @@ function sc28ExchangeDate(timestamp, language) {
     return new Date(timestamp).toLocaleString();
   }
 }
+function sc28NeedsAction(c, uid) {
+  if (!c || !uid) return false;
+  if (['proposed', 'waiting'].includes(c.status)) return !(c.accepted || []).includes(uid);
+  if (c.status === 'meeting') return !c.meeting || !(c.meetingAccepted || []).includes(uid);
+  if (['ready', 'review'].includes(c.status)) {
+    const { give, receive } = sc7Part(c, uid),
+      confirmed = new Set(c.confirmed || []);
+    return (
+      (!!receive && !confirmed.has(sc8.stepKey(receive, uid))) || (!!give && !confirmed.has(sc8.stepKey(give, uid)))
+    );
+  }
+  return false;
+}
+function sc28MeetingSlots(now = Date.now()) {
+  const slots = [];
+  for (let day = 1; day <= 3 && slots.length < 4; day++) {
+    for (const hour of [12, 15]) {
+      const d = new Date(now);
+      d.setDate(d.getDate() + day);
+      d.setHours(hour, 0, 0, 0);
+      if (d.getDay() !== 0 && slots.length < 4) slots.push(d.getTime());
+    }
+  }
+  return slots;
+}
+function sc28SlotLabel(timestamp, language) {
+  try {
+    return new Intl.DateTimeFormat(language === 'cnr' ? 'sr-Latn-ME' : language, {
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(timestamp));
+  } catch {
+    return new Date(timestamp).toLocaleString();
+  }
+}
 function sc28ExchangeInputDate(timestamp) {
   const date = new Date(timestamp);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -439,9 +507,10 @@ function sc28ExchangeProgress({ language, phase, complete }) {
   );
 }
 
-function sc28ExchangeMeetingForm({ language, cycle, onAction, busy, onCancel }) {
+function sc28ExchangeMeetingForm({ language, cycle, onAction, busy, working = busy, onCancel }) {
   const q = sc28ExchangeText(language);
-  const [time, setTime] = w.useState(() => sc28ExchangeInputDate(cycle.meeting?.time || Date.now() + 86400000));
+  const slots = w.useMemo(() => sc28MeetingSlots(), []);
+  const [time, setTime] = w.useState(() => sc28ExchangeInputDate(cycle.meeting?.time || slots[0]));
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
@@ -453,12 +522,31 @@ function sc28ExchangeMeetingForm({ language, cycle, onAction, busy, onCancel }) 
     'form',
     { className: 'sc28-exchange-meeting-form', onSubmit: submit },
     scH(
+      'div',
+      { className: 'sc28-exchange-slots', role: 'group', 'aria-label': q.quickTimes },
+      ...slots.map((slot) => {
+        const value = sc28ExchangeInputDate(slot);
+        return scH(
+          'button',
+          {
+            key: slot,
+            type: 'button',
+            'aria-pressed': time === value,
+            disabled: busy,
+            onClick: () => setTime(value),
+          },
+          sc28SlotLabel(slot, language),
+        );
+      }),
+    ),
+    scH(
       'label',
       null,
-      scH('span', null, q.date),
+      scH('span', null, q.otherTime),
       scH('input', {
         type: 'datetime-local',
         required: true,
+        step: 900,
         value: time,
         min: sc28ExchangeInputDate(Math.ceil((Date.now() + 60000) / 60000) * 60000),
         max: sc28ExchangeInputDate(Date.now() + 14 * 86400000),
@@ -469,7 +557,7 @@ function sc28ExchangeMeetingForm({ language, cycle, onAction, busy, onCancel }) 
     scH(
       'div',
       { className: 'sc28-exchange-buttons' },
-      scH('button', { type: 'submit', className: 'sc28-button', disabled: busy }, busy ? q.busy : q.propose),
+      scH('button', { type: 'submit', className: 'sc28-button', disabled: busy || !time }, working ? q.busy : q.propose),
       cycle.meeting &&
         scH('button', { type: 'button', className: 'sc28-text-button', onClick: onCancel, disabled: busy }, q.back),
     ),
@@ -495,7 +583,7 @@ function sc28Swaps({
 }) {
   const q = sc28ExchangeText(l);
   const [chosen, setChosen] = w.useState(initialCycleId || null);
-  const [view, setView] = w.useState('detail');
+  const [view, setView] = w.useState(() => (initialCycleId || proposals.length <= 1 ? 'detail' : 'list'));
   const [archived, setArchived] = w.useState(null);
   const [editing, setEditing] = w.useState(false);
   const [prompt, setPrompt] = w.useState(null);
@@ -512,7 +600,8 @@ function sc28Swaps({
   const selected = proposals.find((c) => c.id === chosen || c.cycleKey === chosen) || proposals[0];
   const itemMap = new Map(items.map((item) => [item.id, item]));
   const personMap = new Map(participants.map((person) => [person.id, person]));
-  const disabled = busy || localBusy || offline;
+  const disabled = busy || localBusy || offline,
+    working = busy || localBusy;
   const name = (id) => (id === uid ? q.you : personMap.get(id)?.name || q.person);
   const cycleKey = (c) => c?.cycleKey || c?.id;
   const status = (c) =>
@@ -711,7 +800,9 @@ function sc28Swaps({
             ? [q.confirmGot, q.yesGot]
             : prompt.kind === 'cancel'
               ? [q.cancelTitle, q.cancelYes]
-              : [q.issueTitle, q.issueYes];
+              : prompt.kind === 'decline'
+                ? [q.declineTitle, q.declineYes]
+                : [q.issueTitle, q.issueYes];
       body = scH(
         w.Fragment,
         null,
@@ -719,7 +810,9 @@ function sc28Swaps({
           copy[0],
           prompt.kind === 'cancel'
             ? q.cancelHelp
-            : prompt.kind === 'issue'
+            : prompt.kind === 'decline'
+              ? q.declineHelp
+              : prompt.kind === 'issue'
               ? q.issueHelp
               : sc28ExchangeTitle(itemMap.get(prompt.command.itemId)),
         ),
@@ -735,7 +828,7 @@ function sc28Swaps({
               disabled,
               onClick: () => run(prompt.command),
             },
-            disabled ? q.busy : copy[1],
+            working ? q.busy : copy[1],
           ),
           scH(
             'button',
@@ -766,7 +859,7 @@ function sc28Swaps({
             scH(
               'button',
               { type: 'button', className: 'sc28-button', disabled, onClick: () => run({ type: 'accept', id: c.id }) },
-              disabled ? q.busy : q.accept,
+              working ? q.busy : q.accept,
             ),
             scH(
               'button',
@@ -774,7 +867,7 @@ function sc28Swaps({
                 type: 'button',
                 className: 'sc28-text-button',
                 disabled,
-                onClick: () => run({ type: 'decline', id: c.id }),
+                onClick: () => setPrompt({ kind: 'decline', command: { type: 'decline', id: c.id } }),
               },
               q.decline,
             ),
@@ -785,13 +878,14 @@ function sc28Swaps({
         body = scH(
           w.Fragment,
           null,
-          text(q.proposedMeeting, q.meetingHelp),
+          text(q.proposedMeeting, q.placeHelp + ' ' + q.meetingHelp),
           scH(sc28ExchangeMeetingForm, {
             key: c.meeting?.time || 'new',
             language: l,
             cycle: c,
             onAction: run,
             busy: disabled,
+            working,
             onCancel: () => setEditing(false),
           }),
         );
@@ -801,12 +895,14 @@ function sc28Swaps({
           null,
           text(
             q.proposedMeeting,
-            null,
+            q.placeHelp,
             scH(
               'div',
               { className: 'sc28-exchange-meeting-value' },
               scH(sc28Icon, { name: 'calendar', size: 22 }),
               scH('strong', null, sc28ExchangeDate(c.meeting.time, l)),
+              c.meeting.proposedBy &&
+                scH('small', { className: 'sc28-exchange-proposed-by' }, q.proposedBy(name(c.meeting.proposedBy))),
               scH(
                 'span',
                 { className: 'sc28-exchange-reply-count', role: 'status' },
@@ -826,7 +922,7 @@ function sc28Swaps({
                     disabled,
                     onClick: () => run({ type: 'meetingAccept', id: c.id, meetingTime: c.meeting.time }),
                   },
-                  disabled ? q.busy : q.confirmMeeting,
+                  working ? q.busy : q.confirmMeeting,
                 )
               : scH('p', { className: 'sc28-exchange-waiting', role: 'status' }, q.meetingWaiting),
             scH(
@@ -1022,6 +1118,7 @@ function sc28Swaps({
         { className: 'sc28-exchange-summary-copy' },
         scH('strong', null, sc28ExchangeTitle(receiveItem, receive)),
         scH('span', null, status(c)),
+        !history && sc28NeedsAction(c, uid) && scH('em', { className: 'sc28-exchange-turn' }, q.yourTurn),
         history && c.finishedAt && scH('small', null, sc28ExchangeDate(c.finishedAt, l)),
       ),
       scH(sc28Icon, { name: 'chevron', size: 20 }),
@@ -1162,4 +1259,4 @@ function sc28PendingExchange({ language = 'ru', item, owned = 0, otherCount = 0,
   );
 }
 
-export { sc28PendingExchange, sc28Swaps };
+export { sc28PendingExchange, sc28Swaps, sc28NeedsAction, sc28MeetingSlots };

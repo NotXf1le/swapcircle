@@ -173,6 +173,13 @@ button:not(:disabled):active {
 .sc28-button:not(:disabled):hover {
   background: #ee5100;
 }
+.sc28-button.sc28-button-danger {
+  background: var(--danger);
+  color: var(--white);
+}
+.sc28-button.sc28-button-danger:not(:disabled):hover {
+  background: #8a2419;
+}
 .sc28-button-secondary {
   background: var(--soft);
   padding: 15px 22px;

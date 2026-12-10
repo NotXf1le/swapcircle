@@ -210,11 +210,13 @@ function sc29UsePhone() {
   }, []);
   return phone;
 }
-function sc29ReadMobileView() {
+function sc29ReadMobileView(registered = true) {
+  const fallback = registered ? 'swipe' : 'grid';
   try {
-    return localStorage.getItem('swapcircle_v29_mobile_view') === 'grid' ? 'grid' : 'swipe';
+    const stored = localStorage.getItem('swapcircle_v29_mobile_view');
+    return stored === 'grid' || stored === 'swipe' ? stored : fallback;
   } catch {
-    return 'swipe';
+    return fallback;
   }
 }
 function sc29SaveMobileView(mode) {
