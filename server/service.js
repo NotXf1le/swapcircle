@@ -40,6 +40,7 @@ function canonicalAction(value) {
     if (Object.hasOwn(value, key)) command[key] = value[key];
   }
   if (command.itemId !== undefined && (typeof command.itemId !== 'string' || command.itemId.length > 160)) throw new ApiError('invalid');
+  if (value.type === 'wish' && (typeof value.itemId !== 'string' || !value.itemId || value.itemId.length > 160)) throw new ApiError('invalid');
   if (command.id !== undefined && (typeof command.id !== 'string' || command.id.length > 128_000)) throw new ApiError('invalid');
   const validItemId = id => typeof id === 'string' && id.length > 0 && id.length <= 160;
   if (['swipe', 'swipeUndo'].includes(value.type) && !validItemId(value.itemId)) throw new ApiError('invalid');
