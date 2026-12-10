@@ -11,8 +11,6 @@ const sc28AccountCopy = {
     backProfile: 'В профиль',
     edit: 'Изменить имя',
     name: 'Имя',
-    city: 'Город',
-    optional: 'необязательно',
     save: 'Сохранить',
     saving: 'Сохраняем…',
     cancel: 'Отмена',
@@ -41,8 +39,6 @@ const sc28AccountCopy = {
     backProfile: 'Back to profile',
     edit: 'Edit name',
     name: 'Name',
-    city: 'City',
-    optional: 'optional',
     save: 'Save',
     saving: 'Saving…',
     cancel: 'Cancel',
@@ -71,8 +67,6 @@ const sc28AccountCopy = {
     backProfile: 'Nazad na profil',
     edit: 'Izmijeni ime',
     name: 'Ime',
-    city: 'Grad',
-    optional: 'nije obavezno',
     save: 'Sačuvaj',
     saving: 'Čuvamo…',
     cancel: 'Otkaži',
@@ -101,8 +95,6 @@ const sc28AccountCopy = {
     backProfile: 'Profile dön',
     edit: 'Adı düzenle',
     name: 'Ad',
-    city: 'Şehir',
-    optional: 'isteğe bağlı',
     save: 'Kaydet',
     saving: 'Kaydediliyor…',
     cancel: 'Vazgeç',
@@ -244,7 +236,6 @@ function sc28ProfileEditor({ language, value, onSave, onDone, onCancel, submitLa
     alive = w.useRef(true),
     pending = w.useRef(false);
   const [name, setName] = w.useState(value?.name || ''),
-    [city, setCity] = w.useState(value?.city || ''),
     [error, setError] = w.useState(null),
     [busy, setBusy] = w.useState(false);
   w.useEffect(() => {
@@ -255,9 +246,8 @@ function sc28ProfileEditor({ language, value, onSave, onDone, onCancel, submitLa
   }, []);
   w.useEffect(() => {
     setName(value?.name || '');
-    setCity(value?.city || '');
     setError(null);
-  }, [value?.name, value?.city]);
+  }, [value?.name]);
   const submit = async (event) => {
     event.preventDefault();
     if (pending.current) return;
@@ -271,7 +261,7 @@ function sc28ProfileEditor({ language, value, onSave, onDone, onCancel, submitLa
     setBusy(true);
     setError(null);
     try {
-      const result = await onSave({ name: cleanName, city: city.trim() });
+      const result = await onSave({ name: cleanName });
       if (result === false) throw new Error('profile-not-saved');
       if (alive.current) onDone?.();
     } catch {
@@ -294,7 +284,7 @@ function sc28ProfileEditor({ language, value, onSave, onDone, onCancel, submitLa
         name: 'name',
         type: 'text',
         autoComplete: 'name',
-        enterKeyHint: 'next',
+        enterKeyHint: 'done',
         value: name,
         maxLength: 60,
         required: true,
@@ -308,22 +298,6 @@ function sc28ProfileEditor({ language, value, onSave, onDone, onCancel, submitLa
       }),
       error === 'name' &&
         scH('p', { id: uid + '-name-error', role: 'alert', className: 'sc28-account-error' }, q.nameError),
-    ),
-    scH(
-      'div',
-      { className: 'sc28-account-field' },
-      scH('label', { htmlFor: uid + '-city' }, q.city, scH('span', null, q.optional)),
-      scH('input', {
-        id: uid + '-city',
-        name: 'city',
-        type: 'text',
-        autoComplete: 'address-level2',
-        enterKeyHint: 'done',
-        value: city,
-        maxLength: 80,
-        disabled: busy,
-        onChange: (e) => setCity(e.target.value),
-      }),
     ),
     error === 'save' && scH('p', { role: 'alert', className: 'sc28-account-error' }, q.saveError),
     scH(
@@ -350,7 +324,6 @@ function sc28Profile({ language, person, profile, onSave, onSettings, onNavigate
   const hasProfile = !!profile && !guest,
     missingProfile = !profile && !guest,
     name = hasProfile ? profile.name || '' : missingProfile ? person?.name || '' : '',
-    city = hasProfile ? profile.city || '' : missingProfile ? person?.locationNote || '' : '',
     canEdit = hasProfile && typeof onSave === 'function',
     editing = canEdit && edit;
   return scH(
@@ -385,13 +358,12 @@ function sc28Profile({ language, person, profile, onSave, onSettings, onNavigate
         'div',
         { className: 'sc28-profile-name' },
         scH('h1', null, guest ? q.welcome : name || q.profile),
-        !editing && city && scH('p', null, city),
       ),
     ),
     editing
       ? scH(sc28ProfileEditor, {
           language,
-          value: { name, city },
+          value: { name },
           onSave,
           onDone: () => {
             setEdit(false);

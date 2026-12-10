@@ -317,6 +317,31 @@
   flex-direction: column;
   gap: 14px;
 }
+.sc28-exchange-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sc28-exchange-slots button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.sc28-exchange-slots button:not(:disabled):hover {
+  background: var(--soft);
+}
+.sc28-exchange-slots button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.sc28-exchange-proposed-by {
+  font-size: 14px;
+  color: var(--muted, #6a5c4f);
+}
 .sc28-exchange-meeting-form label {
   display: flex;
   flex-direction: column;
@@ -614,6 +639,16 @@
 .sc28-exchange-summary-copy > span {
   font-size: 14px;
   color: var(--muted, #6a5c4f);
+}
+.sc28-exchange-summary-copy > em.sc28-exchange-turn {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--orange);
+  color: var(--ink);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
 }
 .sc28-exchange-summary-copy > small {
   font-size: 12px;

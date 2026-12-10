@@ -1,6 +1,6 @@
 import * as w from 'react';
 import { sc28KnownCondition, sc28ItemName, sc28ItemPhoto } from './item-preview.js';
-import { scH, gd, x, ad, sc26Initials } from './runtime.js';
+import { scH, gd, x, ad, xd, sc26Initials } from './runtime.js';
 import { sc28Icon, sc28HeroArt } from './base.js';
 import {
   sc29UsePhone,
@@ -64,7 +64,7 @@ const sc28CatalogCopy = {
     photo: 'Фото',
     noPhoto: 'Фото отсутствует',
     removeTitle: 'Удалить эту вещь?',
-    removeText: 'Её больше не будет в каталоге. После удаления можно отменить действие.',
+    removeText: 'Вещь сразу исчезнет из каталога. Отменить удаление можно в течение 10 секунд кнопкой «Вернуть» внизу экрана.',
     cancel: 'Оставить',
     confirmRemove: 'Удалить вещь',
     locked: 'Эта вещь участвует в обмене.',
@@ -121,7 +121,7 @@ const sc28CatalogCopy = {
     photo: 'Photo',
     noPhoto: 'No photo',
     removeTitle: 'Delete this thing?',
-    removeText: 'It will leave the catalogue. You can undo this after deleting.',
+    removeText: 'It leaves the catalogue right away. You’ll have 10 seconds to undo it from the message at the bottom of the screen.',
     cancel: 'Keep it',
     confirmRemove: 'Delete thing',
     locked: 'This thing is part of a swap.',
@@ -178,7 +178,7 @@ const sc28CatalogCopy = {
     photo: 'Fotografija',
     noPhoto: 'Nema fotografije',
     removeTitle: 'Obrisati ovu stvar?',
-    removeText: 'Više neće biti u katalogu. Brisanje možeš poništiti odmah nakon toga.',
+    removeText: 'Odmah nestaje iz kataloga. Imaćeš 10 sekundi da poništiš brisanje dugmetom „Vrati“ na dnu ekrana.',
     cancel: 'Zadrži',
     confirmRemove: 'Obriši stvar',
     locked: 'Ova stvar je dio razmjene.',
@@ -235,7 +235,7 @@ const sc28CatalogCopy = {
     photo: 'Fotoğraf',
     noPhoto: 'Fotoğraf yok',
     removeTitle: 'Bu eşya silinsin mi?',
-    removeText: 'Katalogdan kaldırılacak. Sildikten sonra geri alabilirsin.',
+    removeText: 'Katalogdan hemen kaldırılır. Ekranın altındaki mesajdan 10 saniye içinde geri alabilirsin.',
     cancel: 'Kalsın',
     confirmRemove: 'Eşyayı sil',
     locked: 'Bu eşya bir takasa katılıyor.',
@@ -244,17 +244,6 @@ const sc28CatalogCopy = {
     ownItem: 'Senin eşyan',
   },
 };
-const sc28CatalogCategories = [
-  'Книги и учебники',
-  'Настольные игры',
-  'Аудио и гаджеты',
-  'Фото и оптика',
-  'Дом и кофе',
-  'Спорт и хобби',
-  'Музыкальные инструменты',
-  'Одежда и аксессуары',
-  'Прочее',
-];
 function sc28CatalogText(language) {
   return sc28CatalogCopy[language] || sc28CatalogCopy.en;
 }
@@ -408,7 +397,7 @@ function sc28Catalog({
     pendingRef = w.useRef(new Set()),
     isAll = tab === 'all';
   const phone = sc29UsePhone(),
-    [mobileView, setMobileView] = w.useState(sc29ReadMobileView),
+    [mobileView, setMobileView] = w.useState(() => sc29ReadMobileView(registered)),
     [filtersOpen, setFiltersOpen] = w.useState(false),
     swipeMode = isAll && ((phone && mobileView === 'swipe') || !!sc29ResumeReview(resumeDecision));
   const setView = (value) => {
@@ -542,7 +531,7 @@ function sc28Catalog({
           'nav',
           { className: 'sc28-category-strip', 'aria-label': q.categories },
           scH('button', { type: 'button', 'aria-pressed': !category, onClick: () => onCategory('') }, q.all),
-          ...sc28CatalogCategories.map((cat, index) =>
+          ...xd.map((cat, index) =>
             availableCategories.has(cat) || category === cat
               ? scH(
                   'button',
@@ -646,7 +635,15 @@ function sc28Detail({
     [confirmDelete, setConfirmDelete] = w.useState(false),
     [pending, setPending] = w.useState(false),
     [error, setError] = w.useState(''),
-    flight = w.useRef(false);
+    flight = w.useRef(false),
+    confirmHeading = w.useRef(null),
+    deleteTrigger = w.useRef(null),
+    confirmWasOpen = w.useRef(false);
+  w.useEffect(() => {
+    if (confirmDelete) confirmHeading.current?.focus();
+    else if (confirmWasOpen.current) deleteTrigger.current?.focus();
+    confirmWasOpen.current = confirmDelete;
+  }, [confirmDelete]);
   w.useEffect(() => {
     setPhoto(0);
     setExpanded(false);
@@ -777,7 +774,6 @@ function sc28Detail({
               null,
               scH('small', null, own ? q.ownItem : q.owner),
               scH('strong', null, person.name),
-              person.locationNote && scH('span', null, person.locationNote),
             ),
           ),
         locked
@@ -801,8 +797,10 @@ function sc28Detail({
                   'button',
                   {
                     type: 'button',
+                    ref: deleteTrigger,
                     className: 'sc28-icon-button sc28-delete-trigger',
                     'aria-label': q.remove,
+                    'aria-expanded': confirmDelete,
                     disabled,
                     onClick: () => setConfirmDelete(true),
                   },
@@ -840,9 +838,17 @@ function sc28Detail({
         confirmDelete &&
           scH(
             'div',
-            { className: 'sc28-delete-confirm', role: 'alert' },
-            scH('h2', null, q.removeTitle),
-            scH('p', null, q.removeText),
+            {
+              className: 'sc28-delete-confirm',
+              role: 'group',
+              'aria-labelledby': 'sc28-delete-title',
+              'aria-describedby': 'sc28-delete-text',
+              onKeyDown: (event) => {
+                if (event.key === 'Escape' && !disabled) setConfirmDelete(false);
+              },
+            },
+            scH('h2', { id: 'sc28-delete-title', ref: confirmHeading, tabIndex: -1 }, q.removeTitle),
+            scH('p', { id: 'sc28-delete-text' }, q.removeText),
             scH(
               'div',
               null,
@@ -860,7 +866,7 @@ function sc28Detail({
                 'button',
                 {
                   type: 'button',
-                  className: 'sc28-button primary',
+                  className: 'sc28-button sc28-button-danger',
                   disabled,
                   onClick: () => act(() => onDelete(item.id)),
                 },
