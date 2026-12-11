@@ -11,15 +11,6 @@ const sc8=(()=>{
  const available=room=>{const locked=lock(room);return room.items.filter(i=>!i.deletedAt&&!i.swappedAt&&!locked.has(i.id))};
  const all=(ids,yes)=>{const set=new Set(yes);return ids.every(id=>set.has(id))};
  const err=(code)=>{throw Object.assign(new Error(code),{code})};
- function migrate(room,now=Date.now()){
-  const wishes=Object.create(null);for(const p of room.participants){const a=room.wishesByOwner?.[p.id];wishes[p.id]=[...new Set(Array.isArray(a)?a:room.items.filter(i=>i.ownerId===p.id).flatMap(i=>i.wantedItemIds||[]))];}
-  return {...room,wishesByOwner:wishes,items:room.items.map(i=>i.wantedItemIds?.length?{...i,wantedItemIds:[]}:i),swapRecords:(room.swapRecords||[]).map(c=>{if(c.protocol===1){
-   if(!c.meeting||c.meeting.place===MEETING_PLACE||!ACTIVE.has(c.status)||c.status==='review')return c;
-   // Keep a recorded handover intact; an old unperformed meeting must be agreed again.
-   if(c.confirmed?.length)return {...c,status:'review',deadline:null};
-   const windowUntil=now+2*DAY;return {...c,status:'meeting',meeting:null,meetingAccepted:[],meetingWindowUntil:windowUntil,deadline:windowUntil};
-  }let status=c.status==='ready'?(c.confirmed?.length?'review':'meeting'):c.status;return {...c,protocol:1,cycleKey:key(c.steps),status,accepted:c.accepted||[],confirmed:c.confirmed||[],meeting:null,meetingAccepted:[],deadline:ACTIVE.has(status)?now+DAY:null,retryAt:status==='declined'?now+H:0};})};
- }
  function expire(room,now=Date.now()){
   let changed=false;const records=(room.swapRecords||[]).map(c=>{if(!ACTIVE.has(c.status)||c.status==='review'||!c.deadline||c.deadline>now)return c;changed=true;return {...c,status:c.confirmed?.length?'review':'expired',finishedAt:now,retryAt:now+H,deadline:null};});return changed?{...room,swapRecords:records}:room;
  }
@@ -115,7 +106,7 @@ const sc8=(()=>{
    const p=cmd.item||{},title=String(p.title||'').trim(),description=String(p.description||'').trim(),category=String(p.category||''),condition=String(p.condition||''),photos=p.imageUrls;
    if(!title||title.length>200||description.length>4000||!category||!condition||category.length>100||condition.length>100||!Array.isArray(photos)||photos.length<1||photos.length>6||photos.some(x=>typeof x!=='string'||x.length>2500000))err('invalid');
    if(cmd.type==='edit'&&item.deletedAt)err('unavailable');
-   const data={title,description,category,condition,imageUrl:photos[0],imageUrls:photos,wantedItemIds:[]};
+   const data={title,description,category,condition,imageUrl:photos[0],imageUrls:photos};
    if(cmd.type==='edit')return {...room,items:items.map(i=>i.id===item.id?{...i,...data}:i)};
    if(typeof p.id!=='string'||items.some(i=>i.id===p.id))err('invalid');return {...room,items:[{...data,id:p.id,ownerId:uid,code:p.code||p.id,fallbackIcon:'sparkles',createdAt:now},...items]};
   }
@@ -135,6 +126,6 @@ const sc8=(()=>{
   }
   const ids=new Set(c.steps.map(s=>s.itemGivenId));return {...room,swapRecords:[...room.swapRecords.filter(r=>r.id!==c.id),c],items:c.status==='complete'?items.map(i=>ids.has(i.id)?{...i,swappedAt:now}:i):items};
  }
- return {MEETING_PLACE,ACTIVE,people,key,stepKey,confirmations,lock,available,migrate,expire,candidates,proposals,act};
+ return {MEETING_PLACE,ACTIVE,people,key,stepKey,confirmations,lock,available,expire,candidates,proposals,act};
 })();
 export const exchangeEngine = sc8;

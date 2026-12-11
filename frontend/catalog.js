@@ -248,47 +248,7 @@ function sc28CatalogText(language) {
   return sc28CatalogCopy[language] || sc28CatalogCopy.en;
 }
 function sc28ProductDescription(item) {
-  const original = String(item.description || '').trim();
-  if (item.source !== 'shopify') return original;
-  let text = original
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#(?:39|x27);/gi, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-  // These are store-policy sections from the imported catalogue, not facts
-  // about a member's offered item. The source record itself is never changed.
-  const policySections = [
-    /\b(?:DELIVERY(?:\s*&\s*SETUP\s*OPTIONS)?|WARRANTY|RETURNS|SHIPPING|RENTAL TERMS)\b/,
-    /\bReturns,?\s+Refunds(?:,?\s+and\s+|\s*&\s*)Replacements\b/i,
-    /\bDelivery (?:Carrier and Courier Tracking|Timeframe|with Setup|Service)\b/i,
-    /\b(?:Customer Services?|Hours of Service|Location ID|iHaveit SKU ID)\b/i,
-    /\bPictures for every product\b/i,
-    /\bVinyl Record (?:disc colour|Version)\b/i,
-    /\bWarranty\s+(?:BILLINGHAM|[0-9]+[ -]YEAR)/,
-  ];
-  let end = text.length;
-  for (const pattern of policySections) {
-    const match = pattern.exec(text);
-    if (match) end = Math.min(end, match.index);
-  }
-  text = text.slice(0, end).replace(/^(?:TESTED AND FULLY WORKING|PRODUCT DESCRIPTION|DESCRIPTION)\s*:?\s*/, '');
-  const sentences = text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
-  text = sentences
-    .filter(
-      (sentence) =>
-        !/(?:\bwe (?:ship|dispatch|offer next.day|deliver)|\borders? (?:are|will|must|placed)|\breturn policy\b|\bterms and conditions\b|\bcontact us\b|\bestimated delivery\b|\bshipping (?:options|carriers|costs)\b|\bmanufacturer[’']?s? warranty\b)/i.test(
-          sentence,
-        ),
-    )
-    .join(' ');
-  return text
-    .replace(/\bPRODUCT DESCRIPTION\s*$/, '')
-    .replace(/\s+([,.!?;:])/g, '$1')
-    .trim();
+  return String(item.description || '').trim();
 }
 function sc28DescriptionPreview(description) {
   if (!description) return { text: '', more: false };

@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { handleApi } from '../server/http.js';
 
 export const ORIGIN = 'https://swapcircle.test';
@@ -19,7 +19,10 @@ class Statement {
 export class SQLiteD1 {
   constructor() {
     this.sqlite = new DatabaseSync(':memory:');
-    this.sqlite.exec(readFileSync(new URL('../drizzle/0000_swapcircle.sql', import.meta.url), 'utf8'));
+    const migrations = new URL('../drizzle/', import.meta.url);
+    for (const file of readdirSync(migrations).filter(name => name.endsWith('.sql')).sort()) {
+      this.sqlite.exec(readFileSync(new URL(file, migrations), 'utf8'));
+    }
     this.failBatchAt = -1;
   }
   prepare(sql) { return new Statement(this, sql); }
@@ -79,6 +82,6 @@ export function fixture(t) {
     return { status: response.status, payload, response };
   }
   const post = (path, user, body, headers) => call(path, { method: 'POST', user, body, headers });
-  const register = (user, name = user, city = 'Подгорица') => post('/api/auth/profile', user, { name, city });
+  const register = (user, name = user) => post('/api/auth/profile', user, { name });
   return { DB, BUCKET, call, post, register, setNow: value => { now = value; } };
 }

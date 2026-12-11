@@ -13,6 +13,7 @@ import {
   x,
 } from './runtime.js';
 import { sc28Icon } from './base.js';
+import { categoryId, conditionId, UNSPECIFIED_CONDITION } from '../server/catalog-ids.js';
 import { getDraftSubmissionId, clearDraftSubmissionId } from './submission.js';
 
 /* SwapCircle v28 — a photo-first, two-step item editor. */
@@ -220,7 +221,6 @@ function sc28ItemBase(item) {
           .filter((p) => typeof p === 'string' && p)
           .slice(0, 6)
       : [],
-    wants: Array.isArray(item?.wants) ? item.wants : [],
   };
 }
 function sc28ItemInitial(key, item) {
@@ -231,11 +231,10 @@ function sc28ItemInitial(key, item) {
   return {
     ...raw,
     title: typeof raw.title === 'string' ? raw.title : base.title,
-    category: typeof raw.category === 'string' ? raw.category : base.category,
-    condition: typeof raw.condition === 'string' ? raw.condition : base.condition,
+    category: typeof raw.category === 'string' ? categoryId(raw.category) : base.category,
+    condition: typeof raw.condition === 'string' ? conditionId(raw.condition) : base.condition,
     description: typeof raw.description === 'string' ? raw.description : base.description,
     photos: Array.isArray(raw.photos) ? raw.photos.filter((p) => typeof p === 'string' && p).slice(0, 6) : base.photos,
-    wants: Array.isArray(raw.wants) ? raw.wants : base.wants,
   };
 }
 function sc28ItemDirty(data, base) {
@@ -244,8 +243,7 @@ function sc28ItemDirty(data, base) {
     data.category !== base.category ||
     data.condition !== base.condition ||
     data.description !== base.description ||
-    JSON.stringify(data.photos) !== JSON.stringify(base.photos) ||
-    JSON.stringify(data.wants) !== JSON.stringify(base.wants)
+    JSON.stringify(data.photos) !== JSON.stringify(base.photos)
   );
 }
 function sc28ItemForm(props) {
@@ -294,7 +292,7 @@ function sc28ItemFormBody({ language = 'ru', participantId, editingItem, onBack,
     ...new Set([...(Array.isArray(xd) ? xd : []), ...(editingItem?.category ? [editingItem.category] : [])]),
   ];
   const conditions = (Array.isArray(Sd) ? Sd : []).filter(
-    (value) => value !== 'Не указано' || editingItem?.condition === 'Не указано',
+    (value) => value !== UNSPECIFIED_CONDITION || editingItem?.condition === UNSPECIFIED_CONDITION,
   );
   const persist = () => {
     if (submitted.current) return true;
@@ -483,7 +481,6 @@ function sc28ItemFormBody({ language = 'ru', participantId, editingItem, onBack,
         description: current.description.trim(),
         imageUrls: [...current.photos],
         imagePreset: current.photos[0],
-        wants: [...current.wants],
       });
       if (result !== true) throw new Error('item-not-saved');
       submitted.current = true;

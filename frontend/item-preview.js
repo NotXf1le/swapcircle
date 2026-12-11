@@ -1,9 +1,10 @@
 import * as w from 'react';
 import { ad, sc26Title, gd, scH, x } from './runtime.js';
 import { sc28ItemTitle, sc28Icon } from './base.js';
+import { UNSPECIFIED_CONDITION } from '../server/catalog-ids.js';
 
 function sc28KnownCondition(item, language) {
-  return item.condition && item.condition !== 'Не указано'
+  return item.condition && item.condition !== UNSPECIFIED_CONDITION
     ? ad[language]?.conditions[item.condition] || item.condition
     : '';
 }

@@ -26,14 +26,12 @@ export async function participantIdFor(subject) {
 
 export function cleanProfile(values) {
   const name = typeof values?.name === 'string' ? values.name.trim() : '';
-  const city = typeof values?.city === 'string' ? values.city.trim() : '';
   if (!name || name.length > 60 || /[\u0000-\u001f\u007f]/.test(name)) throw new ApiError('name');
-  if (city.length > 80 || /[\u0000-\u001f\u007f]/.test(city)) throw new ApiError('city');
-  return { name, city };
+  return { name };
 }
 
 export function publicProfile(profile) {
-  return profile ? { id: profile.participant_id, participantId: profile.participant_id, name: profile.name, city: profile.city, avatar: avatarPath(profile.participant_id) } : null;
+  return profile ? { id: profile.participant_id, participantId: profile.participant_id, name: profile.name, avatar: avatarPath(profile.participant_id) } : null;
 }
 
 export function avatarPath(id) {
@@ -45,6 +43,6 @@ export function profileParticipant(profile) {
   const initials = words.length > 1
     ? Array.from(words[0])[0] + Array.from(words.at(-1))[0]
     : Array.from(words[0]).slice(0, 2).join('');
-  return { id: profile.participant_id, name: profile.name, locationNote: profile.city,
+  return { id: profile.participant_id, name: profile.name,
     avatarInitials: initials.toUpperCase(), accentColor: '#FF5C0A', simulated: false };
 }

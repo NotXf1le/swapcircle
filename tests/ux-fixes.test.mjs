@@ -5,12 +5,11 @@ import { sc28NeedsAction, sc28MeetingSlots } from '../frontend/exchange.js';
 import { exchangeEngine } from '../server/engine.js';
 
 test('every listing category and condition is offered by the form and labelled in all locales', () => {
-  assert.equal(xd.length, 9);
-  assert.ok(xd.includes('Одежда и аксессуары') && xd.includes('Музыкальные инструменты') && xd.includes('Прочее'));
-  assert.ok(Sd.includes('Удовлетворительное'), 'a condition for visibly worn items exists');
+  assert.deepEqual(xd, ['books', 'board-games', 'audio', 'photo', 'home', 'sports', 'music', 'clothing', 'other']);
+  assert.ok(Sd.includes('fair'), 'a condition for visibly worn items exists');
   for (const language of ['ru', 'en', 'cnr', 'tr']) {
     for (const category of xd) assert.ok(ad[language].categories[category], language + ' label for ' + category);
-    for (const condition of Sd.filter((c) => c !== 'Не указано')) assert.ok(ad[language].conditions[condition], language + ' label for ' + condition);
+    for (const condition of Sd.filter((c) => c !== 'unspecified')) assert.ok(ad[language].conditions[condition], language + ' label for ' + condition);
   }
 });
 
