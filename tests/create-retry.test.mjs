@@ -5,6 +5,7 @@ import { createRoomController } from './room-controller-support.mjs';
 import { getDraftSubmissionId, clearDraftSubmissionId } from '../frontend/submission.js';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { categoryId, conditionId, UNSPECIFIED_CONDITION } from '../server/catalog-ids.js';
 
 const require = createRequire(import.meta.url);
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6mX8AAAAASUVORK5CYII=';
@@ -122,7 +123,7 @@ test('actual listing form uses the same durable create ID after remount and does
   const { gd, ad, xd, Sd, sc27FormCopy } = await import('../frontend/runtime.js');
   const storage = memoryStorage(), draftKey='member:new', editKey='member:existing';
   const category = xd[0], condition = Sd[0];
-  const validDraft = { title:'Camera', description:'Hello', category, condition, photos:[PNG], wants:[], _sc28Step:2 };
+  const validDraft = { title:'Camera', description:'Hello', category, condition, photos:[PNG], _sc28Step:2 };
   const drafts = new Map([[draftKey, validDraft], [editKey, validDraft]]);
   const submissions = [];
   let success=false;
@@ -134,7 +135,7 @@ test('actual listing form uses the same durable create ID after remount and does
     };
     const scH=(type,props,...children)=>({type,props:props||{},children});
     const Form = vm.runInNewContext(readTestModule('form.js')+'\nsc28ItemFormBody;', {
-      w, scH, gd, ad, xd, Sd, sc27FormCopy, sc28Icon(){}, x:v=>v,
+      w, scH, gd, ad, xd, Sd, sc27FormCopy, sc28Icon(){}, x:v=>v, categoryId, conditionId, UNSPECIFIED_CONDITION,
       sc7ReadDraft:k=>drafts.get(k), sc7WriteDraft:(k,v)=>{drafts.set(k,v);return true;},
       sc7DeleteDraft:k=>{drafts.delete(k);return true;},
       getDraftSubmissionId:k=>getDraftSubmissionId(k,storage), clearDraftSubmissionId:k=>clearDraftSubmissionId(k,storage),
@@ -153,7 +154,7 @@ test('actual listing form uses the same durable create ID after remount and does
   await mount(draftKey)();
   assert.equal(submissions[1].submissionId, first);
   success=true;
-  await mount(editKey,{id:'existing',title:'Original',description:'Old',category,condition,imageUrls:[PNG],wants:[]})();
+  await mount(editKey,{id:'existing',title:'Original',description:'Old',category,condition,imageUrls:[PNG]})();
   assert.equal(submissions[2].submissionId, undefined);
   assert.equal(getDraftSubmissionId(draftKey,storage),first);
   await mount(draftKey)();

@@ -2,28 +2,8 @@ import { ApiError } from './errors.js';
 import { exchangeEngine } from './engine.js';
 import { cleanProfile, participantIdFor, profileParticipant, publicProfile, avatarPath } from './identity.js';
 import { storeCommandPhotos } from './media.js';
-import { legacyParticipantIds, legacyItemIds } from './legacy-sample-ids.js';
+import { categoryId, conditionId } from './catalog-ids.js';
 import { swipeHistoryFor } from './swipe-history.js';
-
-// These identifiers come from the bundled sample catalogue, not from real
-// profiles. Filter by exact identity so user-created records remain intact.
-const sampleItems = new Set(legacyItemIds);
-const samplePeople = new Set(legacyParticipantIds);
-function withoutSamples(room) {
-  const items = room.items.filter(item => !sampleItems.has(item.id) && !samplePeople.has(item.ownerId));
-  const visibleIds = new Set(items.map(item => item.id));
-  const participants = room.participants.filter(person => !samplePeople.has(person.id));
-  const wishesByOwner = Object.fromEntries(Object.entries(room.wishesByOwner || {})
-    .filter(([owner]) => !samplePeople.has(owner))
-    .map(([owner, wishes]) => [owner, wishes.filter(id => visibleIds.has(id))]));
-  const swapRecords = (room.swapRecords || []).filter(record => record.steps.every(step =>
-    !samplePeople.has(step.fromParticipantId) && !samplePeople.has(step.toParticipantId) &&
-    !sampleItems.has(step.itemGivenId) && !sampleItems.has(step.itemReceivedId)));
-  const swipeDecisionsByOwner = Object.fromEntries(Object.entries(room.swipeDecisionsByOwner || {})
-    .filter(([owner]) => !samplePeople.has(owner))
-    .map(([owner]) => [owner, swipeHistoryFor(room, owner).filter(row => visibleIds.has(row.itemId))]));
-  return { ...room, participants, items, wishesByOwner, swapRecords, swipeDecisionsByOwner };
-}
 
 const RETRIES = 5;
 const ACTIONS = new Set(['swipe', 'swipeUndo', 'swipeReset', 'swipeImport', 'wish', 'create', 'edit', 'delete', 'restore', 'accept', 'decline', 'meeting', 'meetingAccept', 'meetingChange', 'confirm', 'issue']);
@@ -77,7 +57,7 @@ function canonicalAction(value) {
     if (value.type === 'create' && (typeof item.id !== 'string' || !item.id || item.id.length > 160 || /[\u0000-\u001f\u007f]/.test(item.id))) throw new ApiError('invalid');
     if (item.code !== undefined && (typeof item.code !== 'string' || item.code.length > 80)) throw new ApiError('invalid');
     command.item = { id: item.id, code: item.code, title: item.title, description: item.description,
-      category: item.category, condition: item.condition, imageUrls: item.imageUrls };
+      category: categoryId(item.category), condition: conditionId(item.condition), imageUrls: item.imageUrls };
   }
   // Actor, ownership, membership and confirmation arrays are never copied from
   // the client. The retained engine derives these from the trusted participant.
@@ -108,7 +88,6 @@ function publicRoom(room, participantId, now) {
       id: person.id, name: person.name, avatarInitials: person.avatarInitials,
       accentColor: person.accentColor, simulated: person.simulated,
       avatar: avatarPath(person.id),
-      ...(person.locationNote ? { locationNote: person.locationNote } : {}),
     })),
     // The catalogue and public wishes are shared for cycle matching. Swipe
     // skips and meeting details are visible only to the participants concerned.
@@ -154,9 +133,8 @@ export class SwapService {
   async snapshot() {
     for (let attempt = 0; attempt < RETRIES; attempt++) {
       const snapshot = await this.repository.snapshot();
-      const visible = withoutSamples(snapshot.room);
-      const room = exchangeEngine.expire(visible, this.now());
-      if (room === visible) return { ...snapshot, room: visible };
+      const room = exchangeEngine.expire(snapshot.room, this.now());
+      if (room === snapshot.room) return snapshot;
       if (await this.repository.compareAndSet(snapshot, room)) return { room, revision: snapshot.revision + 1 };
     }
     throw new ApiError('conflict', 409);
@@ -220,7 +198,6 @@ export class SwapService {
   async action(identity, value) {
     const profile = await this.registeredProfile(identity);
     let command = canonicalAction(value);
-    if (command.type === 'create' && sampleItems.has(command.item.id)) throw new ApiError('invalid');
     let photosStored = false;
     for (let attempt = 0; attempt < RETRIES; attempt++) {
       const snapshot = await this.snapshot();

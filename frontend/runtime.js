@@ -1,4 +1,5 @@
 import * as w from 'react';
+import { CATEGORY_IDS, CONDITION_IDS, UNSPECIFIED_CONDITION } from '../server/catalog-ids.js';
 
 // Shared browser helpers and locale data.
 function x(value) {
@@ -8,82 +9,82 @@ function x(value) {
 const ad = {
   ru: {
     categories: {
-      'Книги и учебники': 'Книги',
-      'Настольные игры': 'Настолки',
-      'Аудио и гаджеты': 'Аудио',
-      'Фото и оптика': 'Фото',
-      'Дом и кофе': 'Кофе и дом',
-      'Спорт и хобби': 'Спорт',
-      'Музыкальные инструменты': 'Музыка',
-      'Одежда и аксессуары': 'Одежда',
-      'Прочее': 'Другое',
+      books: 'Книги',
+      'board-games': 'Настолки',
+      audio: 'Аудио',
+      photo: 'Фото',
+      home: 'Кофе и дом',
+      sports: 'Спорт',
+      music: 'Музыка',
+      clothing: 'Одежда',
+      other: 'Другое',
     },
     conditions: {
-      Новое: 'Новое',
-      'Как новое': 'Как новое',
-      Отличное: 'Отличное',
-      Хорошее: 'Хорошее',
-      Удовлетворительное: 'Есть следы использования',
+      new: 'Новое',
+      'like-new': 'Как новое',
+      excellent: 'Отличное',
+      good: 'Хорошее',
+      fair: 'Есть следы использования',
     },
   },
   en: {
     categories: {
-      'Книги и учебники': 'Books & Art',
-      'Настольные игры': 'Board Games',
-      'Аудио и гаджеты': 'Audio & Tech',
-      'Фото и оптика': 'Photo & Optics',
-      'Дом и кофе': 'Home & Coffee',
-      'Спорт и хобби': 'Sports & Hobby',
-      'Музыкальные инструменты': 'Music',
-      'Одежда и аксессуары': 'Clothing',
-      'Прочее': 'Other',
+      books: 'Books & Art',
+      'board-games': 'Board Games',
+      audio: 'Audio & Tech',
+      photo: 'Photo & Optics',
+      home: 'Home & Coffee',
+      sports: 'Sports & Hobby',
+      music: 'Music',
+      clothing: 'Clothing',
+      other: 'Other',
     },
     conditions: {
-      Новое: 'New',
-      'Как новое': 'Like new',
-      Отличное: 'Excellent',
-      Хорошее: 'Good',
-      Удовлетворительное: 'Fair (visible wear)',
+      new: 'New',
+      'like-new': 'Like new',
+      excellent: 'Excellent',
+      good: 'Good',
+      fair: 'Fair (visible wear)',
     },
   },
   cnr: {
     categories: {
-      'Книги и учебники': 'Knjige',
-      'Настольные игры': 'Društvene igre',
-      'Аудио и гаджеты': 'Audio i tehnika',
-      'Фото и оптика': 'Foto i optika',
-      'Дом и кофе': 'Dom i kafa',
-      'Спорт и хобби': 'Sport i hobi',
-      'Музыкальные инструменты': 'Muzika',
-      'Одежда и аксессуары': 'Odjeća',
-      'Прочее': 'Ostalo',
+      books: 'Knjige',
+      'board-games': 'Društvene igre',
+      audio: 'Audio i tehnika',
+      photo: 'Foto i optika',
+      home: 'Dom i kafa',
+      sports: 'Sport i hobi',
+      music: 'Muzika',
+      clothing: 'Odjeća',
+      other: 'Ostalo',
     },
     conditions: {
-      Новое: 'Novo',
-      'Как новое': 'Kao novo',
-      Отличное: 'Odlično',
-      Хорошее: 'Dobro',
-      Удовлетворительное: 'Vidljivo korišćeno',
+      new: 'Novo',
+      'like-new': 'Kao novo',
+      excellent: 'Odlično',
+      good: 'Dobro',
+      fair: 'Vidljivo korišćeno',
     },
   },
   tr: {
     categories: {
-      'Книги и учебники': 'Kitaplar',
-      'Настольные игры': 'Kutu Oyunları',
-      'Аудио и гаджеты': 'Ses ve Teknoloji',
-      'Фото и оптика': 'Fotoğraf ve Optik',
-      'Дом и кофе': 'Ev ve Kahve',
-      'Спорт и хобби': 'Spor ve Hobi',
-      'Музыкальные инструменты': 'Müzik',
-      'Одежда и аксессуары': 'Giyim',
-      'Прочее': 'Diğer',
+      books: 'Kitaplar',
+      'board-games': 'Kutu Oyunları',
+      audio: 'Ses ve Teknoloji',
+      photo: 'Fotoğraf ve Optik',
+      home: 'Ev ve Kahve',
+      sports: 'Spor ve Hobi',
+      music: 'Müzik',
+      clothing: 'Giyim',
+      other: 'Diğer',
     },
     conditions: {
-      Новое: 'Yeni',
-      'Как новое': 'Yeni gibi',
-      Отличное: 'Mükemmel',
-      Хорошее: 'İyi',
-      Удовлетворительное: 'Kullanım izli',
+      new: 'Yeni',
+      'like-new': 'Yeni gibi',
+      excellent: 'Mükemmel',
+      good: 'İyi',
+      fair: 'Kullanım izli',
     },
   },
 };
@@ -100,19 +101,9 @@ function gd(e) {
   return e.imageUrls && e.imageUrls.length > 0 ? e.imageUrls : e.imageUrl ? [e.imageUrl] : [];
 }
 
-var xd = [
-  `Книги и учебники`,
-  `Настольные игры`,
-  `Аудио и гаджеты`,
-  `Фото и оптика`,
-  `Дом и кофе`,
-  `Спорт и хобби`,
-  `Музыкальные инструменты`,
-  `Одежда и аксессуары`,
-  `Прочее`,
-];
+var xd = [...CATEGORY_IDS];
 
-var Sd = [`Новое`, `Как новое`, `Отличное`, `Хорошее`, `Удовлетворительное`];
+var Sd = [...CONDITION_IDS];
 
 var Dd = `swapcircle_lang_v1`;
 
@@ -389,7 +380,7 @@ async function sc27PreparePhoto(file) {
   }
 }
 
-Sd.push('Не указано');
+Sd.push(UNSPECIFIED_CONDITION);
 
 export {
   scH,

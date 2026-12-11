@@ -365,22 +365,22 @@ async function accountChecks(){
   pass('Settings preserve data across sign-out and allow an authenticated user to switch accounts before creating a swap profile');
 
   let nativeSaves=0;
-  const profile=makeAuth(null,{language:'ru',profile:{name:'Native Mila',city:''},person:{name:'Demo Ana',locationNote:'Legacy city'},guest:false,onSave:async()=>{nativeSaves++;return true;},onSettings(){},onNavigate(){}},{file:'account.js',component:'sc28Profile',remote:true});
-  assert(profile.content(profile.tree).includes('Native Mila'));assert(!profile.content(profile.tree).includes('Legacy city'));assert(!profile.content(profile.tree).includes('Demo Ana'));
+  const profile=makeAuth(null,{language:'ru',profile:{name:'Native Mila'},person:{name:'Demo Ana'},guest:false,onSave:async()=>{nativeSaves++;return true;},onSettings(){},onNavigate(){}},{file:'account.js',component:'sc28Profile',remote:true});
+  assert(profile.content(profile.tree).includes('Native Mila'));assert(!profile.content(profile.tree).includes('Demo Ana'));
   profile.button('Изменить имя').props.onClick();profile.render();
   const editor=profile.nodes().find(n=>n.type?.name==='sc28ProfileEditor');assert(editor);assert.deepEqual(plain(editor.props.value),{name:'Native Mila'});
   editor.props.onCancel();profile.render();assert(profile.button('Изменить имя'));assert.equal(nativeSaves,0);
-  const legacy=makeAuth(null,{language:'ru',person:{name:'Legacy member',locationNote:'Legacy city'},guest:false,onSave:async()=>true,onSettings(){},onNavigate(){}},{file:'account.js',component:'sc28Profile',remote:true});
+  const legacy=makeAuth(null,{language:'ru',person:{name:'Legacy member'},guest:false,onSave:async()=>true,onSettings(){},onNavigate(){}},{file:'account.js',component:'sc28Profile',remote:true});
   assert(legacy.content(legacy.tree).includes('Legacy member'));assert(!legacy.nodes().some(n=>n.type==='button'&&legacy.content(n)==='Изменить имя'));
   let fail=true,done=0;const values=[];
-  const editing=makeAuth(null,{language:'ru',value:{name:'Native Mila',city:''},onSave:async value=>{values.push(value);return !fail;},onDone:()=>done++,onCancel(){}},{file:'account.js',component:'sc28ProfileEditor',remote:true});
+  const editing=makeAuth(null,{language:'ru',value:{name:'Native Mila'},onSave:async value=>{values.push(value);return !fail;},onDone:()=>done++,onCancel(){}},{file:'account.js',component:'sc28ProfileEditor',remote:true});
   assert(!editing.nodes().some(n=>n.type==='input'&&n.props.name==='city'),'No city field: SwapCircle is UDG-only');
   editing.fill('name',' Mila Nova ');editing.submit();await editing.pump();
   assert.equal(done,0);assert(editing.nodes().some(n=>n.props.role==='alert'));assert.equal(editing.input('name').props.value,' Mila Nova ');
   fail=false;editing.submit();await editing.pump();assert.equal(done,1);assert.deepEqual(plain(values),[{name:'Mila Nova'},{name:'Mila Nova'}]);
-  const emptyName=makeAuth(null,{language:'ru',registered:true,guest:false,profile:{name:'',city:''},person:{name:'Demo Ana'},onLogout:async()=>true},{file:'account.js',component:'sc28Settings',remote:true});
+  const emptyName=makeAuth(null,{language:'ru',registered:true,guest:false,profile:{name:''},person:{name:'Demo Ana'},onLogout:async()=>true},{file:'account.js',component:'sc28Settings',remote:true});
   assert(!emptyName.content(emptyName.tree).includes('Demo Ana'));
-  pass('Native profiles can edit through their save adapter without inheriting demo name/city; cancel and failed saves preserve the current values');
+  pass('Native profiles can edit through their save adapter without inheriting the demo name; cancel and failed saves preserve the current values');
 }
 
 async function cancellationPresentationChecks(){
@@ -433,8 +433,8 @@ function makeApp({hash='',storage:initialStorage={},session:initialSession={},au
   const browser={__SC28_STORAGE_KEY__:'acceptance-v29',scrollY:0,scrollTo(){},addEventListener(name,fn){if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},removeEventListener(name,fn){listeners.get(name)?.delete(fn);}};
   const engine=appFixture.engine,seed=structuredClone(appFixture.seed);
   const memberId='member-test',calls=[];
-  let revision=0,failRegistration=false,failRefresh=false,viewer={authenticated:authenticated||registered,registered,name:authenticated||registered?'Mila':'',profile:registered?{id:memberId,name:'Mila',city:''}:null};
-  let room=serverRoom?structuredClone(serverRoom):engine.migrate(seed[0]);
+  let revision=0,failRegistration=false,failRefresh=false,viewer={authenticated:authenticated||registered,registered,name:authenticated||registered?'Mila':'',profile:registered?{id:memberId,name:'Mila'}:null};
+  let room=serverRoom?structuredClone(serverRoom):structuredClone(seed[0]);
   function attachMember(name){room={...room,participants:room.participants.some(p=>p.id===memberId)?room.participants:[...room.participants,{id:memberId,name}],activeParticipantId:memberId,wishesByOwner:{...room.wishesByOwner,[memberId]:room.wishesByOwner[memberId]||[]}};}
   if(registered)attachMember('Mila');else room={...room,activeParticipantId:'guest'};
   function snapshot(){return {room:{...structuredClone(room),serverProposals:viewer.registered?engine.proposals(room):[]},viewer:structuredClone(viewer),version:String(revision)};}
@@ -445,7 +445,7 @@ function makeApp({hash='',storage:initialStorage={},session:initialSession={},au
     if(path==='/api/auth/profile'){
       if(failRegistration)throw Object.assign(Error('network'),{code:'network'});
       if(!viewer.authenticated)throw Error('Not authenticated');
-      if(!viewer.registered){attachMember(body.name);viewer={authenticated:true,registered:true,name:body.name,profile:{id:memberId,name:body.name,city:''}};revision++;}
+      if(!viewer.registered){attachMember(body.name);viewer={authenticated:true,registered:true,name:body.name,profile:{id:memberId,name:body.name}};revision++;}
       return snapshot();
     }
     if(path==='/api/action'){
@@ -458,7 +458,7 @@ function makeApp({hash='',storage:initialStorage={},session:initialSession={},au
     setTimeout:()=>++timer,clearTimeout(){},setInterval:()=>++timer,clearInterval(){},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},
     w:{useState:state,useRef:ref,useEffect:effect,useLayoutEffect:effect,useMemo:memo,Fragment:'fragment'},scH:h,
     $u:seed,sc8:engine,sc8Remote:true,sc29Fetch:request,confirmedReviewOutcome,reviewState,Dd:'language',sc28ShellCopy:appFixture.words,
-    scMigrateRoom:room=>engine.expire(engine.migrate(room)),sc8T:()=>({}),
+    scMigrateRoom:room=>engine.expire(room),sc8T:()=>({}),
     ld:p=>p,cd:item=>item,sc7Proposals:room=>engine.proposals(room),sc7Norm:value=>String(value||'').toLowerCase(),sc26Sort:items=>items,
     ad:Object.fromEntries(['ru','en','cnr','tr'].map(locale=>[locale,{categories:Object.fromEntries(seed[0].items.map(item=>[item.category,item.category]))}])),
     sc7Tabs:new Set(['all','liked','match','my','profile','settings'])

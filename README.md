@@ -21,6 +21,10 @@ npm run db:migrate
 npm run dev
 ```
 
+`npm run db:migrate` applies new files in `drizzle/` and records them in `swapcircle_migrations`, so it is safe to run again. Use `npm run db:migrate -- --remote` for the D1 database named in the wrangler config. Deploy code before running a migration that removes a column.
+
+Changes to the stored catalogue (one JSON document) are versioned by `schemaVersion` and applied by `server/room-upgrade.js` the first time the server reads an older document.
+
 Hosted sign-in requires GPT Sites. Local development uses D1 and R2 bindings from the [deployment template](.openai/hosting.example.json).
 
 ## Tests

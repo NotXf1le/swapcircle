@@ -13,7 +13,7 @@
     "test": "node frontend/acceptance.cjs && node frontend/checks.cjs public/app.html && node --test tests/*.test.mjs",
     "pretest": "node scripts/build-frontend.mjs",
     "typecheck": "tsc --noEmit && node scripts/check-frontend.mjs",
-    "db:migrate": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_swapcircle.sql"
+    "db:migrate": "node scripts/db-migrate.mjs"
   },
   "dependencies": {
     "agent-avatars": "1.0.3",

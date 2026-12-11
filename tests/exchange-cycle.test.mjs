@@ -18,7 +18,7 @@ test('six registered participants complete a shared exchange at UDG', async t =>
   for (const [index, user] of users.entries()) {
     const registration = await f.register(user, user, '');
     participants.push(registration.payload.viewer.profile.id);
-    await act(user, { type: 'create', item: { id: items[index], title: `Item ${index}`, description: 'Synthetic test listing', category: 'Книги и учебники', condition: 'Хорошее', imageUrls: [PNG] } });
+    await act(user, { type: 'create', item: { id: items[index], title: `Item ${index}`, description: 'Synthetic test listing', category: 'books', condition: 'good', imageUrls: [PNG] } });
   }
   for (const [index, user] of users.entries()) {
     await act(user, { type: 'wish', itemId: items[(index + 1) % items.length], value: true });
@@ -75,7 +75,7 @@ test('six registered participants complete a shared exchange at UDG', async t =>
 
 test('retired catalogue entries are removed from existing rooms without losing member data', async t => {
   const f = fixture(t);
-  const member = (await f.register('existing', 'Existing member', '')).payload.viewer.profile.id;
+  const member = (await f.register('existing', 'Existing member')).payload.viewer.profile.id;
   const created = await f.post('/api/action', 'existing', { type: 'create', item: { id: 'existing-item', title: 'Existing item', description: '', category: 'Books', condition: 'Good', imageUrls: [PNG] } });
   assert.equal(created.status, 200);
   const row = f.DB.sqlite.prepare('SELECT id, payload FROM swapcircle_rooms').get();
@@ -84,6 +84,7 @@ test('retired catalogue entries are removed from existing rooms without losing m
   stored.items.push({ id: 'item-book', ownerId: 'p-anya', title: 'Retired sample', imageUrls: [] });
   stored.wishesByOwner['p-anya'] = ['existing-item'];
   stored.wishesByOwner[member] = ['item-book'];
+  delete stored.schemaVersion;
   f.DB.sqlite.prepare('UPDATE swapcircle_rooms SET payload = ? WHERE id = ?').run(JSON.stringify(stored), row.id);
   const state = (await f.call('/api/state', { user: 'existing' })).payload;
   assert.equal(state.viewer.profile.id, member);
@@ -95,8 +96,8 @@ test('retired catalogue entries are removed from existing rooms without losing m
 
 test('existing active swaps and valid wishes survive retirement of old catalogue records', async t => {
   const f = fixture(t);
-  const first = (await f.register('first', 'First', '')).payload.viewer.profile.id;
-  const second = (await f.register('second', 'Second', '')).payload.viewer.profile.id;
+  const first = (await f.register('first', 'First')).payload.viewer.profile.id;
+  const second = (await f.register('second', 'Second')).payload.viewer.profile.id;
   for (const user of ['first', 'second']) {
     const result = await f.post('/api/action', user, { type: 'create', item: { id: user + '-owned', title: user, description: '', category: 'Books', condition: 'Good', imageUrls: [PNG] } });
     assert.equal(result.status, 200);
@@ -110,6 +111,7 @@ test('existing active swaps and valid wishes survive retirement of old catalogue
   stored.participants.push({ id: 'p-anya', name: 'Retired sample', simulated: true });
   stored.items.push({ id: 'item-book', ownerId: 'p-anya', title: 'Retired sample', imageUrls: [] });
   stored.wishesByOwner[first].push('item-book');
+  delete stored.schemaVersion;
   f.DB.sqlite.prepare('UPDATE swapcircle_rooms SET payload = ? WHERE id = ?').run(JSON.stringify(stored), row.id);
   const visible = (await f.call('/api/state', { user: 'first' })).payload.room;
   assert.deepEqual(visible.wishesByOwner[first], ['second-owned']);

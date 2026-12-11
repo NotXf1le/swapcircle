@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exchangeEngine } from '../server/engine.js';
-import { legacyItemIds } from '../server/legacy-sample-ids.js';
 import { SwapRepository } from '../server/repository.js';
 import { fixture, NOW } from './server-support.mjs';
 import { sc7Proposals as clientProposals } from '../frontend/runtime.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6mX8AAAAASUVORK5CYII=';
 const PHOTO = PNG;
-const item = (id, overrides = {}) => ({ id, code: id, title: `Вещь ${id}`, description: 'Для обмена', category: 'Книги', condition: 'Хорошее', imageUrls: [PHOTO], ...overrides });
+const item = (id, overrides = {}) => ({ id, code: id, title: `Вещь ${id}`, description: 'Для обмена', category: 'books', condition: 'good', imageUrls: [PHOTO], ...overrides });
 
 test('avatars use a stable public participant ID and stay consistent after profile edits', async t => {
   const f = fixture(t);
@@ -56,7 +55,7 @@ test('every exchange command is blocked before registration, even with malformed
   const f = fixture(t);
   await f.call();
   for (const type of ['wish', 'swipe', 'create', 'edit', 'delete', 'restore', 'accept', 'decline', 'meeting', 'meetingAccept', 'meetingChange', 'confirm', 'issue']) {
-    const body = { type, uid: 'p-anya', actorId: 'p-anya', participantId: 'p-anya', itemId: legacyItemIds[0], value: true };
+    const body = { type, uid: 'p-anya', actorId: 'p-anya', participantId: 'p-anya', itemId: 'item-book', value: true };
     assert.deepEqual((await f.post('/api/action', null, body)).payload, { error: 'authentication_required' });
     const signedIn = await f.post('/api/action', 'alice', body);
     assert.equal(signedIn.status, 403);
@@ -73,7 +72,7 @@ test('every exchange command is blocked before registration, even with malformed
 
 test('explicit registration is atomic and idempotent and never inherits demo possessions or wishes', async t => {
   const f = fixture(t);
-  const results = await Promise.all(Array.from({ length: 12 }, () => f.register('alice', 'Алиса', 'Тиват')));
+  const results = await Promise.all(Array.from({ length: 12 }, () => f.register('alice', 'Алиса')));
   for (const result of results) assert.equal(result.status, 200);
   const first = results[0].payload;
   const id = first.viewer.profile.participantId;
@@ -88,9 +87,9 @@ test('explicit registration is atomic and idempotent and never inherits demo pos
   assert.deepEqual(state.room.wishesByOwner[id], []);
   assert.equal(state.room.items.length, 0);
   assert.equal(f.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM swapcircle_profiles').get().n, 1);
-  const repeat = await f.register('alice', 'Overwritten name', 'Elsewhere');
+  const repeat = await f.register('alice', 'Overwritten name');
   assert.equal(repeat.payload.viewer.profile.name, 'Алиса');
-  assert.equal(repeat.payload.viewer.profile.city, 'Тиват');
+  assert.equal('city' in repeat.payload.viewer.profile, false);
   assert.equal(repeat.payload.version, state.version);
 });
 
@@ -141,7 +140,9 @@ test('profile updates affect only the trusted member and public responses never 
   const result = await f.post('/api/profile', 'alice', { name: 'Алиса К.', city: 'Будва', id: bob.viewer.profile.id, email: 'forged@example.test' });
   assert.equal(result.status, 200);
   assert.equal(result.payload.viewer.profile.id, alice.viewer.profile.id);
-  assert.equal(result.payload.viewer.profile.city, 'Будва');
+  // Older clients may still send a city; it is ignored.
+  assert.equal('city' in result.payload.viewer.profile, false);
+  assert.deepEqual(Object.keys(f.DB.sqlite.prepare('SELECT * FROM swapcircle_profiles LIMIT 1').get()).includes('city'), false);
   assert.equal(result.payload.viewer.email, 'alice@example.test');
   assert.equal(result.payload.room.participants.find(person => person.id === bob.viewer.profile.id).name, 'Боб');
   const publicState = (await f.call()).payload;
@@ -162,7 +163,7 @@ test('profile updates affect only the trusted member and public responses never 
 test('mutations require same-origin JSON and reject malformed or oversized input', async t => {
   const f = fixture(t);
   await f.register('alice');
-  const body = { type: 'wish', itemId: legacyItemIds[0], value: true };
+  const body = { type: 'wish', itemId: 'item-book', value: true };
   assert.equal((await f.post('/api/action', 'alice', body, { Origin: 'https://attacker.example' })).status, 403);
   assert.equal((await f.post('/api/action', 'alice', body, { Origin: null })).status, 403);
   assert.equal((await f.post('/api/action', 'alice', body, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
@@ -256,7 +257,7 @@ test('a stale revision cannot create an orphan profile and stale room writes can
   const repo = new SwapRepository(f.DB, () => NOW);
   const original = await repo.snapshot();
   assert.equal(await repo.compareAndSet(original, { ...original.room, title: 'Committed title' }), true);
-  const profile = { auth_subject: 'stale-subject', participant_id: 'member-stale', name: 'Stale', city: '', created_at: NOW, updated_at: NOW };
+  const profile = { auth_subject: 'stale-subject', participant_id: 'member-stale', name: 'Stale', created_at: NOW, updated_at: NOW };
   assert.equal(await repo.register(original, profile, original.room), false);
   assert.equal(await repo.profile('stale-subject'), null);
   assert.equal(await repo.compareAndSet(original, original.room), false);

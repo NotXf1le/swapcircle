@@ -1,6 +1,7 @@
 [
   {
     "id": "swapcircle-shopify-poc",
+    "schemaVersion": 2,
     "slug": "swapcircle",
     "title": "SwapCircle",
     "activeParticipantId": "p-anya",
@@ -61,13 +62,12 @@
         "ownerId": "p-anya",
         "code": "T1",
         "title": "Test clarinet",
-        "category": "Музыкальные инструменты",
-        "condition": "Хорошее",
+        "category": "music",
+        "condition": "good",
         "description": "Synthetic test item",
         "imageUrl": "",
         "imageUrls": [],
         "fallbackIcon": "sparkles",
-        "wantedItemIds": [],
         "createdAt": 0
       },
       {
@@ -75,13 +75,12 @@
         "ownerId": "p-vera",
         "code": "T2",
         "title": "Test headphones",
-        "category": "Музыкальные инструменты",
-        "condition": "Хорошее",
+        "category": "music",
+        "condition": "good",
         "description": "Synthetic test item",
         "imageUrl": "",
         "imageUrls": [],
         "fallbackIcon": "sparkles",
-        "wantedItemIds": [],
         "createdAt": 0
       },
       {
@@ -89,13 +88,12 @@
         "ownerId": "p-boris",
         "code": "T3",
         "title": "Test game",
-        "category": "Настольные игры",
-        "condition": "Хорошее",
+        "category": "board-games",
+        "condition": "good",
         "description": "Synthetic test item",
         "imageUrl": "",
         "imageUrls": [],
         "fallbackIcon": "sparkles",
-        "wantedItemIds": [],
         "createdAt": 0
       },
       {
@@ -103,13 +101,12 @@
         "ownerId": "p-daniil",
         "code": "T4",
         "title": "Test camera",
-        "category": "Фото и оптика",
-        "condition": "Хорошее",
+        "category": "photo",
+        "condition": "good",
         "description": "Synthetic test item",
         "imageUrl": "",
         "imageUrls": [],
         "fallbackIcon": "sparkles",
-        "wantedItemIds": [],
         "createdAt": 0
       },
       {
@@ -117,13 +114,12 @@
         "ownerId": "p-eva",
         "code": "T5",
         "title": "Test coffee maker",
-        "category": "Дом и кофе",
-        "condition": "Хорошее",
+        "category": "home",
+        "condition": "good",
         "description": "Synthetic test item",
         "imageUrl": "",
         "imageUrls": [],
         "fallbackIcon": "sparkles",
-        "wantedItemIds": [],
         "createdAt": 0
       },
       {
@@ -131,13 +127,12 @@
         "ownerId": "p-lev",
         "code": "T6",
         "title": "Test vinyl",
-        "category": "Аудио и гаджеты",
-        "condition": "Хорошее",
+        "category": "audio",
+        "condition": "good",
         "description": "Synthetic test item",
         "imageUrl": "",
         "imageUrls": [],
         "fallbackIcon": "sparkles",
-        "wantedItemIds": [],
         "createdAt": 0
       }
     ],
